@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه پایش کیفیت هوای استان خوزستان | aqms.doe.ir</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', system-ui, sans-serif; }
+    body {
+      background-color: #0b0816;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(88, 28, 135, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(67, 56, 202, 0.22) 0%, transparent 45%);
+      min-height: 100vh;
+      color: #ffffff;
+      padding: 24px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .control-bar {
+      width: 100%; max-width: 1120px;
+      background: rgba(24, 19, 43, 0.78);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      backdrop-filter: blur(14px);
+      border-radius: 22px; padding: 14px 20px; margin-bottom: 28px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .source-info { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2ddf5; }
+    .live-indicator { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; flex-shrink: 0; }
+    select {
+      background: #120e24; color: #fff; border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 12px; padding: 8px 14px; font-size: 13px; outline: none; cursor: pointer;
+    }
+    .cards-grid {
+      width: 100%; max-width: 1120px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 510px));
+      justify-content: center; gap: 28px;
+    }
+    .aqi-card {
+      direction: ltr; position: relative; width: 100%; min-height: 475px;
+      border-radius: 44px; overflow: hidden; background: #141026;
+      border: 1.5px solid rgba(155, 114, 255, 0.45);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(139, 92, 246, 0.2), 0 0 25px rgba(124, 58, 237, 0.25);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 26px 26px 22px;
+    }
+    .card-bg-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .card-bg-scene svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-bg-shade {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(16, 13, 29, 0.94) 0%, rgba(18, 14, 34, 0.78) 46%, rgba(25, 16, 46, 0.14) 100%),
+        linear-gradient(180deg, rgba(16, 13, 29, 0.68) 0%, rgba(16, 13, 29, 0.04) 45%, rgba(15, 11, 28, 0.58) 100%);
+    }
+    .aqi-card::after {
+      content: ''; position: absolute; bottom: 0; left: 8%; right: 8%; height: 3px;
+      background: linear-gradient(90deg, transparent, #7c3aed, #c084fc, #7c3aed, transparent);
+      box-shadow: 0 0 20px 4px rgba(139, 92, 246, 0.9); z-index: 5;
+    }
+    .card-header { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .doe-logo { width: 50px; height: 50px; flex-shrink: 0; }
+    .v-divider { width: 1.5px; height: 42px; background: rgba(255, 255, 255, 0.24); flex-shrink: 0; }
+    .header-titles { direction: rtl; text-align: right; }
+    .header-titles h2 { font-size: 21px; font-weight: 800; color: #ffffff; line-height: 1.3; }
+    .header-titles p { font-size: 12px; color: #c2bdd6; margin-top: 2px; }
+    .city-badge {
+      display: flex; align-items: center; gap: 8px; background: rgba(42, 35, 72, 0.65);
+      border: 1px solid rgba(167, 139, 250, 0.35); backdrop-filter: blur(12px);
+      padding: 9px 16px; border-radius: 999px; color: #f3e8ff; font-size: 14px; font-weight: 600; flex-shrink: 0;
+    }
+    .city-badge svg { width: 18px; height: 18px; fill: #a855f7; }
+    .card-body { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 4px 0; }
+    .left-col { display: flex; flex-direction: column; align-items: center; width: 212px; flex-shrink: 0; }
+    .gauge-box { position: relative; width: 208px; height: 162px; display: flex; align-items: center; justify-content: center; }
+    .gauge-svg { width: 100%; height: 100%; overflow: visible; }
+    .gauge-readout { position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+    .aqi-val { font-size: 54px; font-weight: 900; color: #ffffff; line-height: 1; text-shadow: 0 0 24px rgba(255, 255, 255, 0.38); }
+    .aqi-unit { font-size: 18px; font-weight: 700; color: #b7b2cc; letter-spacing: 1px; margin-top: 3px; }
+    .pollutant-pill {
+      margin-top: 4px; width: 202px; background: rgba(25, 21, 46, 0.72);
+      border: 1px solid rgba(167, 139, 250, 0.25); backdrop-filter: blur(14px);
+      border-radius: 28px; padding: 11px 18px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .pollutant-dots { width: 38px; height: 38px; fill: #9b87f5; flex-shrink: 0; }
+    .pollutant-texts { text-align: left; }
+    .pollutant-name { font-size: 18px; font-weight: 800; color: #ffffff; line-height: 1.2; }
+    .pollutant-desc { direction: rtl; font-size: 12.5px; color: #c5c0d8; margin-top: 1px; }
+    .right-col { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding-left: 6px; margin-bottom: 26px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 12px; padding: 11px 22px;
+      border-radius: 24px; backdrop-filter: blur(12px); margin-bottom: 14px;
+    }
+    .status-pill svg { width: 30px; height: 30px; flex-shrink: 0; }
+    .status-pill span { direction: rtl; font-size: 25px; font-weight: 800; color: #ffffff; }
+    .advice-row { display: flex; flex-direction: row-reverse; align-items: stretch; gap: 10px; max-width: 205px; }
+    .advice-line { width: 3.5px; border-radius: 4px; flex-shrink: 0; }
+    .advice-copy { direction: rtl; text-align: right; font-size: 13px; line-height: 1.65; color: #efecf7; font-weight: 500; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85); }
+    .card-footer {
+      position: relative; z-index: 3; background: rgba(28, 24, 52, 0.68);
+      border: 1px solid rgba(167, 139, 250, 0.25); backdrop-filter: blur(14px);
+      border-radius: 28px; padding: 12px 22px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-left { display: flex; align-items: center; gap: 10px; }
+    .footer-left svg { width: 24px; height: 24px; stroke: #b8b3cc; flex-shrink: 0; }
+    .time-digits { font-size: 21px; font-weight: 800; color: #ffffff; }
+    .time-label { direction: rtl; font-size: 14px; color: #dcd7eb; }
+    .footer-sep { width: 1px; height: 24px; background: rgba(255, 255, 255, 0.22); }
+    .refresh-action {
+      background: transparent; border: none; color: #e4dff2; display: flex; align-items: center;
+      gap: 9px; font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 6px;
+    }
+    .refresh-action svg { width: 22px; height: 22px; stroke: #c4bfd6; }
+    .spin { animation: spinAnim 0.8s linear infinite; }
+    @keyframes spinAnim { 100% { transform: rotate(360deg); } }
+    @media (max-width: 480px) {
+      .aqi-card { border-radius: 34px; padding: 20px 16px 18px; min-height: 440px; }
+      .header-titles h2 { font-size: 17px; }
+      .left-col { width: 176px; }
+      .gauge-box { width: 172px; height: 138px; }
+      .aqi-val { font-size: 44px; }
+      .pollutant-pill { width: 170px; padding: 9px 12px; }
+      .status-pill { padding: 9px 16px; }
+      .status-pill span { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="control-bar">
+    <div class="source-info">
+      <span class="live-indicator" id="statusDot"></span>
+      <span id="statusMsg">ساخت خودکار کارت‌های استان خوزستان بر اساس aqms.doe.ir</span>
+    </div>
+    <div>
+      <select id="citySelector">
+        <option value="ALL" selected>همه شهرهای استان خوزستان</option>
+        <option value="اهواز">اهواز</option>
+        <option value="آبادان">آبادان</option>
+        <option value="خرمشهر">خرمشهر</option>
+        <option value="دزفول">دزفول</option>
+        <option value="ماهشهر">بندر ماهشهر</option>
+        <option value="بهبهان">بهبهان</option>
+        <option value="شوشتر">شوشتر</option>
+        <option value="اندیمشک">اندیمشک</option>
+        <option value="ایذه">ایذه</option>
+        <option value="مسجدسلیمان">مسجدسلیمان</option>
+        <option value="شادگان">شادگان</option>
+        <option value="سوسنگرد">سوسنگرد</option>
+        <option value="شوش">شوش</option>
+        <option value="رامهرمز">رامهرمز</option>
+        <option value="امیدیه">امیدیه</option>
+      </select>
+    </div>
+  </div>
+  <main class="cards-grid" id="cardsRoot"></main>
+
+  <script>
+    function faNum(val) {
+      const d = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(val).replace(/\d/g, x => d[x]);
+    }
+    function getIranClock() {
+      if (window.lastServerTime) return faNum(window.lastServerTime);
+      try {
+        const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false });
+        return faNum(fmt.format(new Date()));
+      } catch {
+        const now = new Date();
+        return faNum(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
+      }
+    }
+    function getStatusConfig(aqi) {
+      if (aqi <= 50) return { title: 'پاک', advice: 'کیفیت هوا مطلوب است و هیچ خطری سلامت شهروندان را تهدید نمی‌کند.', pillBg: 'rgba(20, 83, 45, 0.75)', pillBorder: 'rgba(74, 222, 128, 0.45)', iconFill: '#4ade80', lineColor: '#22c55e' };
+      if (aqi <= 100) return { title: 'قابل قبول', advice: 'کیفیت هوا قابل قبول است؛ افراد بسیار حساس فعالیت طولانی را کاهش دهند.', pillBg: 'rgba(113, 63, 18, 0.75)', pillBorder: 'rgba(250, 204, 21, 0.45)', iconFill: '#facc15', lineColor: '#eab308' };
+      if (aqi <= 200) return { title: 'ناسالم', advice: 'گروه‌های حساس از فعالیت سنگین پرهیز کنند.', pillBg: 'rgba(112, 24, 34, 0.78)', pillBorder: 'rgba(248, 113, 113, 0.45)', iconFill: '#ff4747', lineColor: '#ef4444' };
+      if (aqi <= 300) return { title: 'بسیار ناسالم', advice: 'همه افراد از فعالیت بدنی در فضای باز خودداری کنند.', pillBg: 'rgba(88, 28, 135, 0.82)', pillBorder: 'rgba(192, 132, 252, 0.5)', iconFill: '#c084fc', lineColor: '#a855f7' };
+      return { title: 'خطرناک', advice: 'شرایط اضطراری: در منزل بمانید و پنجره‌ها را بسته نگه دارید.', pillBg: 'rgba(127, 29, 29, 0.88)', pillBorder: 'rgba(252, 165, 165, 0.6)', iconFill: '#fca5a5', lineColor: '#dc2626' };
+    }
+    const KHUZESTAN_CITIES = [
+      'اهواز', 'آبادان', 'خرمشهر', 'دزفول', 'ماهشهر', 'بهبهان', 'شوشتر',
+      'اندیمشک', 'ایذه', 'مسجدسلیمان', 'شادگان', 'سوسنگرد', 'شوش', 'رامهرمز', 'امیدیه'
+    ];
+    let cityAirData = {};
+
+    async function syncWithAqmsDoe() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.cities && Object.keys(json.cities).length > 0) {
+            cityAirData = json.cities;
+            window.lastServerTime = json.updated_at;
+            return { ok: true };
+          }
+        }
+      } catch (e) {}
+      return { ok: false };
+    }
+
+    function createSceneBackgroundSvg() {
+      return `
+        <svg viewBox="0 0 600 540" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="skyNight" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#17122c" />
+              <stop offset="48%" stop-color="#3b205c" />
+              <stop offset="100%" stop-color="#1e1b4b" />
+            </linearGradient>
+            <linearGradient id="riverWater" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1d1736" />
+              <stop offset="50%" stop-color="#2a1e4a" />
+              <stop offset="100%" stop-color="#0f0b1f" />
+            </linearGradient>
+            <linearGradient id="bridgeGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f59e0b" />
+              <stop offset="50%" stop-color="#fbbf24" />
+              <stop offset="100%" stop-color="#fb923c" />
+            </linearGradient>
+          </defs>
+          <rect width="600" height="365" fill="url(#skyNight)" />
+          <rect y="365" width="600" height="175" fill="url(#riverWater)" />
+          <rect x="498" y="138" width="12" height="227" fill="#292142" />
+          <polygon points="482,138 526,138 518,116 490,116" fill="#3b2d5e" />
+          <rect x="486" y="121" width="34" height="12" rx="3" fill="#fde68a" opacity="0.85" />
+          <line x1="504" y1="116" x2="504" y2="92" stroke="#9ca3af" stroke-width="2.5" />
+          <path d="M 215 365 Q 305 225 395 365" fill="none" stroke="url(#bridgeGlow)" stroke-width="8" />
+          <path d="M 385 365 Q 455 255 525 365" fill="none" stroke="url(#bridgeGlow)" stroke-width="7" />
+          <line x1="180" y1="365" x2="575" y2="365" stroke="#fcd34d" stroke-width="4" opacity="0.9" />
+          <path d="M 240 385 Q 305 445 370 385" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0.35" />
+          <path d="M 400 390 Q 455 450 510 390" fill="none" stroke="#fbbf24" stroke-width="3.5" opacity="0.3" />
+          <ellipse cx="504" cy="410" rx="14" ry="42" fill="#fbbf24" opacity="0.16" />
+        </svg>
+      `;
+    }
+
+    function createGaugeSvg(aqi, id) {
+      const maxVal = 300;
+      const val = Math.max(10, Math.min(aqi, maxVal));
+      const pct = val / maxVal;
+      const cx = 104, cy = 104, r = 79, startAngle = 142, sweepAngle = 256;
+      const activeEndAngle = startAngle + (sweepAngle * pct);
+      const toXY = (deg) => {
+        const rad = (deg * Math.PI) / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      };
+      const arcPath = (a1, a2) => {
+        const p1 = toXY(a1), p2 = toXY(a2);
+        const largeArc = (a2 - a1) > 180 ? 1 : 0;
+        return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+      };
+      const tip = toXY(activeEndAngle);
+      return `
+        <svg class="gauge-svg" viewBox="0 0 208 175">
+          <defs>
+            <linearGradient id="grad-${id}" x1="0%" y1="95%" x2="100%" y2="5%">
+              <stop offset="0%" stop-color="#00e676" /><stop offset="32%" stop-color="#aeea00" />
+              <stop offset="58%" stop-color="#ffd600" /><stop offset="80%" stop-color="#ff6d00" />
+              <stop offset="100%" stop-color="#ff1744" />
+            </linearGradient>
+            <filter id="neon-${id}" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="4.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path d="${arcPath(startAngle, startAngle + sweepAngle)}" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="20" stroke-linecap="round" />
+          <path d="${arcPath(startAngle, activeEndAngle)}" fill="none" stroke="url(#grad-${id})" stroke-width="20" stroke-linecap="butt" filter="url(#neon-${id})" />
+          <circle cx="${tip.x.toFixed(2)}" cy="${tip.y.toFixed(2)}" r="9.5" fill="#ffffff" filter="url(#neon-${id})" />
+        </svg>
+      `;
+    }
+
+    function buildSingleCityCard(city, record, i, nowTime) {
+      const st = getStatusConfig(record.aqi);
+      return `
+        <section class="aqi-card">
+          <div class="card-bg-scene">${createSceneBackgroundSvg()}</div>
+          <div class="card-bg-shade"></div>
+          <header class="card-header">
+            <div class="header-left">
+              <svg class="doe-logo" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="46" fill="rgba(255,255,255,0.88)"/>
+                <path d="M50 8C29 8 12 24 10 44H34C36 33 42 25 50 22V8Z" fill="#151128"/>
+                <path d="M50 8C71 8 88 24 90 44H66C64 33 58 25 50 22V8Z" fill="#151128"/>
+                <path d="M10 52C12 72 28 88 47 91V66C36 64 28 58 25 52H10Z" fill="#151128"/>
+                <path d="M90 52C88 72 72 88 53 91V66C64 64 72 58 75 52H90Z" fill="#151128"/>
+                <ellipse cx="41" cy="76" rx="4" ry="2.5" fill="#151128"/><ellipse cx="59" cy="76" rx="4" ry="2.5" fill="#151128"/>
+                <ellipse cx="41" cy="83" rx="4" ry="2.5" fill="#151128"/><ellipse cx="59" cy="83" rx="4" ry="2.5" fill="#151128"/>
+              </svg>
+              <div class="v-divider"></div>
+              <div class="header-titles">
+                <h2>کیفیت هوای ${city}</h2>
+                <p>بر اساس داده‌های سازمان حفاظت محیط زیست</p>
+              </div>
+            </div>
+            <div class="city-badge">
+              <span>${city}</span>
+              <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            </div>
+          </header>
+          <div class="card-body">
+            <div class="left-col">
+              <div class="gauge-box">
+                ${createGaugeSvg(record.aqi, i)}
+                <div class="gauge-readout">
+                  <div class="aqi-val">${record.aqi ? faNum(record.aqi) : '--'}</div>
+                  <div class="aqi-unit">AQI</div>
+                </div>
+              </div>
+              <div class="pollutant-pill">
+                <svg class="pollutant-dots" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="6"/><circle cx="18" cy="24" r="4"/><circle cx="45" cy="20" r="4.5"/>
+                  <circle cx="48" cy="38" r="3.5"/><circle cx="22" cy="44" r="5"/><circle cx="34" cy="14" r="2.5"/>
+                  <circle cx="12" cy="34" r="2.5"/><circle cx="36" cy="50" r="3"/><circle cx="52" cy="28" r="2"/>
+                </svg>
+                <div class="pollutant-texts">
+                  <div class="pollutant-name">${record.pollutant}</div>
+                  <div class="pollutant-desc">آلاینده اصلی</div>
+                </div>
+              </div>
+            </div>
+            <div class="right-col">
+              <div class="status-pill" style="background:${st.pillBg}; border:1.5px solid ${st.pillBorder};">
+                <svg viewBox="0 0 24 24" fill="${st.iconFill}"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                <span>${st.title}</span>
+              </div>
+              <div class="advice-row">
+                <div class="advice-line" style="background:${st.lineColor}; box-shadow:0 0 10px ${st.lineColor};"></div>
+                <p class="advice-copy">${st.advice}</p>
+              </div>
+            </div>
+          </div>
+          <footer class="card-footer">
+            <div class="footer-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span class="time-digits">${nowTime}</span>
+              <span class="time-label">:آخرین بروزرسانی</span>
+            </div>
+            <div class="footer-sep"></div>
+            <button class="refresh-action" onclick="manualRefresh(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              <span>به‌روزرسانی</span>
+            </button>
+          </footer>
+        </section>
+      `;
+    }
+
+    function renderAllCards() {
+      const root = document.getElementById('cardsRoot');
+      const filter = document.getElementById('citySelector').value;
+      const nowTime = getIranClock();
+      const citiesFromJson = Object.keys(cityAirData);
+      const baseCities = citiesFromJson.length > 0 ? citiesFromJson : KHUZESTAN_CITIES;
+      const list = filter === 'ALL' ? baseCities : baseCities.filter(c => c === filter);
+
+      root.innerHTML = list.map((city, i) => {
+        const record = cityAirData[city] || { aqi: 0, pollutant: 'PM2.5' };
+        return buildSingleCityCard(city, record, i, nowTime);
+      }).join('');
+    }
+
+    async function manualRefresh(btn) {
+      const icon = btn ? btn.querySelector('svg') : null;
+      if (icon) icon.classList.add('spin');
+      const msg = document.getElementById('statusMsg');
+      const dot = document.getElementById('statusDot');
+      const ok = await syncWithAqmsDoe();
+      if (ok.ok) {
+        msg.textContent = 'متصل به سامانه پایش کیفیت هوا (aqms.doe.ir) - خوزستان';
+        dot.style.background = '#22c55e';
+      } else {
+        msg.textContent = 'در انتظار اولین اجرای ربات aqms.doe.ir در بخش Actions';
+        dot.style.background = '#f59e0b';
+      }
+      renderAllCards();
+      if (icon) icon.classList.remove('spin');
+    }
+
+    document.getElementById('citySelector').addEventListener('change', renderAllCards);
+    manualRefresh();
+  </script>
+</body>
+</html>
