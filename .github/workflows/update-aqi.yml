@@ -43,6 +43,7 @@ jobs:
           ]
 
           URLS = [
+              "https://aqms.doe.ir/App/",
               "https://aqms.doe.ir/api/v1/stations",
               "https://aqms.doe.ir/New/Index",
               "https://aqms.doe.ir/Home/Index",
@@ -56,6 +57,7 @@ jobs:
           headers = {
               "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
               "Accept": "application/json, text/html, */*;q=0.8",
+              "Referer": "https://aqms.doe.ir/",
           }
 
           found = {}
@@ -90,7 +92,7 @@ jobs:
                           c = normalize_city(v)
                           if c:
                               city_candidate = c
-                      if any(w in kl for w in ["aqi", "index", "value", " شاخص"]):
+                      if any(w in kl for w in ["aqi", "index", "value", "شاخص"]):
                           a = parse_aqi(v)
                           if a is not None:
                               aqi_candidate = a
@@ -116,15 +118,17 @@ jobs:
               try:
                   req = urllib.request.Request(url, headers=headers)
                   with urllib.request.urlopen(req, timeout=15, context=ctx) as resp:
+                      status_code = getattr(resp, "status", 200)
                       raw = resp.read().decode("utf-8", errors="ignore").strip()
+                      print(f"[{url}] HTTP {status_code} | len={len(raw)}")
                       if not raw:
                           continue
                       if raw.startswith("{") or raw.startswith("["):
                           try:
                               parsed = json.loads(raw)
                               walk_json(parsed)
-                          except Exception:
-                              pass
+                          except Exception as je:
+                              print(f"JSON parse error on {url}: {je}")
                       else:
                           text = re.sub(r"<[^>]+>", " ", raw)
                           text = re.sub(r"\s+", " ", text)
@@ -142,7 +146,7 @@ jobs:
                                           "status": "live",
                                       }
               except Exception as e:
-                  print(f"Fetch info for {url}: {e}")
+                  print(f"Fetch error for {url}: {e}")
 
           iran_now = datetime.now(timezone(timedelta(hours=3, minutes=30)))
           cities_payload = []
@@ -159,7 +163,7 @@ jobs:
 
           output = {
               "province": "خوزستان",
-              "source": "aqms.doe.ir",
+              "source": "aqms.doe.ir/App/",
               "updated_at": iran_now.strftime("%Y-%m-%d %H:%M"),
               "updated_time": iran_now.strftime("%H:%M"),
               "live_count": len(found),
