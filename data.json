@@ -1,0 +1,99 @@
+{
+  "province": "خوزستان",
+  "source": "aqms.doe.ir",
+  "updated_at": "2026-12-01 15:49",
+  "updated_time": "15:49",
+  "live_count": 0,
+  "cities": [
+    {
+      "city": "اهواز",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "آبادان",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "خرمشهر",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "دزفول",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "اندیمشک",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "شوشتر",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "مسجدسلیمان",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "بهبهان",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "ماهشهر",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "امیدیه",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "رامهرمز",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "ایذه",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "شوش",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "هویزه",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    },
+    {
+      "city": "شادگان",
+      "aqi": null,
+      "pollutant": "PM2.5",
+      "status": "unavailable"
+    }
+  ]
+}
